@@ -51,13 +51,12 @@ const temp=r=>r?((r-2730)/10).toFixed(1)+' °C':'--';
 const hours=h=>{const m=Math.round(h*60);return Math.floor(m/60)+' س '+m%60+' د'};
 function basic(d){
  if(![43,55,61].includes(d.length))throw Error('صيغة غير معروفة: '+d.length);
- let i=u(d,1)<<16>>16,v=u(d,23),rem=u(d,5),full=u(d,7);
- if(d.length>=55){i=(u(d,43)<<16|u(d,45));rem+=u(d,49)*65536;full+=u(d,51)*65536}
- if(d.length===61)v+=u(d,59)*65536;
+ let i=u(d,1)<<16>>16,v=u(d,3),rem=u(d,5),full=u(d,7);
+ if(d.length>=55){i=(u(d,43)<<16|u(d,45));v+=u(d,47)*65536;rem+=u(d,49)*65536;full+=u(d,51)*65536}
  i/=100;v/=100;rem/=100;full/=100;
  $('soc').textContent=d[11]+'%';
  // الإشارة السالبة تعني تفريغاً على الأرجح (غير مؤكدة)
- $('time').textContent=Math.abs(i)<0.3?'لا يوجد حمل يذكر':i<0?'يكفي نحو '+hours(rem/-i):'يكتمل الشحن خلال نحو '+hours(Math.max(0,full-rem)/i);
+ $('time').textContent=Math.abs(i)<0.3?'لا يوجد حمل يذكر':i<0?rem/-i>72?'الحمل خفيف، يكفي أكثر من 3 أيام':'يكفي نحو '+hours(rem/-i):'يكتمل الشحن خلال نحو '+hours(Math.max(0,full-rem)/i);
  $('main').innerHTML=row('القدرة',Math.round(v*i)+' W')+row('التيار',i.toFixed(2)+' A')+row('الجهد',v.toFixed(2)+' V');
  $('more').innerHTML=row('المتبقي',rem.toFixed(1)+' Ah')+row('السعة الكاملة',full.toFixed(1)+' Ah')+row('صحة البطارية',d[12]+'%')+row('عدد الدورات',u(d,13))+row('أعلى حرارة',temp(u(d,28)))+row('أقل حرارة',temp(u(d,31)))+row('حرارة MOSFET',temp(u(d,33)))+'<div id="st"></div>';
 }
